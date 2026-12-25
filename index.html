@@ -169,14 +169,6 @@
       font-size: 14px;
     }
 
-    .dj-label {
-      color: var(--orange);
-      font-family: "Barlow Condensed", sans-serif;
-      font-size: 29px;
-      font-weight: 800;
-      letter-spacing: 1px;
-    }
-
     .progress-area { margin-top: 25px; }
 
     .progress {
@@ -215,19 +207,85 @@
       font-weight: 700;
     }
 
+    /* Круглая кнопка Play */
     .play {
       width: 58px;
+      min-width: 58px;
+      max-width: 58px;
       height: 58px;
+      min-height: 58px;
+      max-height: 58px;
+      flex: 0 0 58px;
+      aspect-ratio: 1 / 1;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       border-radius: 50%;
       background: var(--orange);
       color: #171717;
-      font-size: 21px;
-      transition: transform .2s, background .2s;
+      transition: transform .25s ease, background .25s ease;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .play:hover {
-      transform: scale(1.06);
+      transform: scale(1.07);
       background: #ffb45e;
+    }
+
+    .play:active {
+      transform: scale(.92);
+    }
+
+    /* Анимация Play ↔ Pause */
+    .play-icon {
+      position: relative;
+      display: block;
+      width: 22px;
+      height: 24px;
+    }
+
+    .play-triangle {
+      position: absolute;
+      inset: 2px 0 2px 3px;
+      background: currentColor;
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+      transform-origin: center;
+      opacity: 1;
+      transition:
+        opacity .22s ease,
+        transform .32s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .pause-bars {
+      position: absolute;
+      inset: 2px 2px;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 5px;
+      opacity: 0;
+      transform: scale(.65) rotate(-12deg);
+      transition:
+        opacity .22s ease,
+        transform .32s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .pause-bars i {
+      display: block;
+      width: 6px;
+      border-radius: 2px;
+      background: currentColor;
+    }
+
+    .play.is-playing .play-triangle {
+      opacity: 0;
+      transform: scale(.55) rotate(25deg);
+    }
+
+    .play.is-playing .pause-bars {
+      opacity: 1;
+      transform: scale(1) rotate(0);
     }
 
     .control-text {
@@ -281,14 +339,63 @@
       border-top: 1px solid #ffffff10;
     }
 
+    /* Появление текста */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px);
+      filter: blur(5px);
+      transition:
+        opacity .75s ease,
+        transform .75s cubic-bezier(.2,.7,.2,1),
+        filter .75s ease;
+      will-change: opacity, transform, filter;
+    }
+
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      filter: blur(0);
+    }
+
+    /* Учитываем настройки уменьшения анимаций */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+      }
+
+      .reveal {
+        opacity: 1;
+        transform: none;
+        filter: none;
+      }
+    }
+
     @media (max-width: 600px) {
       header { padding: 22px 5%; }
       main { margin-top: 45px; }
-      .station { padding: 18px; gap: 15px; }
-      .station-icon { width: 75px; height: 75px; }
+
+      .station {
+        padding: 18px;
+        gap: 15px;
+      }
+
+      .station-icon {
+        width: 75px;
+        height: 75px;
+      }
+
       .station-info h2 { font-size: 25px; }
       .now-playing { padding: 18px; }
-      .cover { width: 85px; height: 85px; }
+
+      .cover {
+        width: 85px;
+        height: 85px;
+      }
+
       .track-details h3 { font-size: 17px; }
     }
   </style>
@@ -302,7 +409,9 @@
 
   <main>
     <div class="eyebrow">THE SOUND OF LOS SANTOS</div>
+
     <h1>YOUR CITY.<br><span>YOUR RADIO.</span></h1>
+
     <p class="subtitle">
       Музыка улиц Лос-Сантоса. Выбирай станцию и слушай радио.
     </p>
@@ -338,6 +447,7 @@
         <div class="progress">
           <div class="progress-fill" id="progress-fill"></div>
         </div>
+
         <div class="time-row">
           <span id="elapsed">0:00</span>
           <span id="duration">0:00</span>
@@ -345,7 +455,16 @@
       </div>
 
       <div class="controls">
-        <button class="play" id="play-button" aria-label="Play">▶</button>
+        <button class="play" id="play-button"
+                aria-label="Play" aria-pressed="false">
+          <span class="play-icon" aria-hidden="true">
+            <span class="play-triangle"></span>
+            <span class="pause-bars">
+              <i></i><i></i>
+            </span>
+          </span>
+        </button>
+
         <div class="control-text" id="player-status">
           Нажми Play, чтобы подключиться к эфиру.
         </div>
@@ -353,6 +472,7 @@
     </section>
 
     <h2 class="stations-title">RADIO STATIONS</h2>
+
     <div class="station-grid">
       <div class="station-card active">
         <strong>Non-Stop-Pop FM</strong>
@@ -384,29 +504,18 @@
   <audio id="radio-audio" preload="auto"></audio>
 
   <script>
-    /*
-      ФАЙЛЫ В РЕПОЗИТОРИИ:
-
-      audio/non-stop-pop.mp3
-      assets/non-stop-pop.png
-      assets/placeholder.png
-
-      Время в timeline — секунды от начала MP3.
-    */
-
     const AUDIO_URL = "audio/non-stop-pop.mp3";
 
     /*
-      ВАЖНО:
-      Это единая точка отсчёта эфира.
-      Не меняй её после запуска сайта, иначе синхронизация собьётся.
+      Единая точка отсчёта радио.
+      Не меняй её после запуска синхронизации.
     */
     const RADIO_START_UTC = Date.parse("2026-12-25T00:00:00Z");
 
     /*
-      ПРИМЕР ТАЙМЛАЙНА.
-      Замени значения на реальные секунды из своей записи.
-      Добавляй все песни и интервалы речи диджея.
+      ДЕМО-ТАЙМЛАЙН.
+      Здесь пока примерные интервалы.
+      Их нужно заменить реальными данными эфира.
     */
     const timeline = [
       {
@@ -453,6 +562,64 @@
     let currentSegment = null;
     let lastCorrection = 0;
 
+    /* Управление состоянием кнопки */
+    function setPlayingUI(playing) {
+      playButton.classList.toggle("is-playing", playing);
+      playButton.setAttribute("aria-label", playing ? "Pause" : "Play");
+      playButton.setAttribute("aria-pressed", String(playing));
+    }
+
+    /*
+      Анимации появления.
+      Каждый элемент анимируется только один раз за загрузку страницы.
+      После перезагрузки всё начинается заново.
+    */
+    function initRevealAnimations() {
+      const revealTargets = document.querySelectorAll(
+        "header .logo, header .live, " +
+        "main .eyebrow, main h1, main .subtitle, " +
+        ".station-info h2, .station-info p, .frequency, " +
+        ".section-label, .track-details h3, .track-details p, " +
+        ".control-text, .stations-title, " +
+        ".station-card strong, .station-card small, footer"
+      );
+
+      revealTargets.forEach((element, index) => {
+        element.classList.add("reveal");
+
+        /* Лёгкая последовательная задержка */
+        element.style.transitionDelay =
+          Math.min((index % 4) * 75, 225) + "ms";
+      });
+
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (reducedMotion || !("IntersectionObserver" in window)) {
+        revealTargets.forEach(element => {
+          element.classList.add("is-visible");
+        });
+        return;
+      }
+
+      const observer = new IntersectionObserver((entries, currentObserver) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+
+            /* Больше не наблюдаем за уже показанным элементом */
+            currentObserver.unobserve(entry.target);
+          }
+        });
+      }, {
+        threshold: 0.12,
+        rootMargin: "0px 0px -35px 0px"
+      });
+
+      revealTargets.forEach(element => observer.observe(element));
+    }
+
     function formatTime(seconds) {
       if (!Number.isFinite(seconds)) return "0:00";
 
@@ -469,6 +636,7 @@
       if (!Number.isFinite(duration) || duration <= 0) return 0;
 
       const elapsed = (Date.now() - RADIO_START_UTC) / 1000;
+
       return ((elapsed % duration) + duration) % duration;
     }
 
@@ -516,6 +684,7 @@
       if (!segment) return;
 
       const length = segment.end - segment.start;
+
       const progress = Math.max(
         0,
         Math.min(100, ((position - segment.start) / length) * 100)
@@ -536,14 +705,11 @@
 
       showSegment(segment, target);
 
-      /*
-        Небольшая коррекция позиции помогает слушателям
-        оставаться ближе к общей временной шкале.
-      */
       if (!audio.paused && Date.now() - lastCorrection > 15000) {
         if (Math.abs(audio.currentTime - target) > 2) {
           audio.currentTime = target;
         }
+
         lastCorrection = Date.now();
       }
     }
@@ -559,17 +725,20 @@
 
           await audio.play();
 
-          playButton.textContent = "Ⅱ";
+          setPlayingUI(true);
           statusText.textContent = "Вы в эфире · Non-Stop-Pop FM";
+
           updateRadio();
         } catch (error) {
           statusText.textContent =
             "Не удалось запустить аудио. Проверь MP3 и попробуй ещё раз.";
+
           console.error(error);
         }
       } else {
         audio.pause();
-        playButton.textContent = "▶";
+
+        setPlayingUI(false);
         statusText.textContent = "Эфир на паузе";
       }
     });
@@ -580,17 +749,21 @@
     });
 
     audio.addEventListener("play", () => {
-      playButton.textContent = "Ⅱ";
+      setPlayingUI(true);
     });
 
     audio.addEventListener("pause", () => {
-      playButton.textContent = "▶";
+      setPlayingUI(false);
     });
 
     audio.addEventListener("error", () => {
       statusText.textContent =
         "Ошибка загрузки MP3. Проверь путь к аудиофайлу.";
     });
+
+    /* Запуск анимаций при каждой новой загрузке страницы */
+    initRevealAnimations();
+    setPlayingUI(false);
 
     setInterval(updateRadio, 500);
   </script>
