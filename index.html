@@ -1,0 +1,598 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101010">
+  <title>Los Santos Radio</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #101010;
+      --panel: #191919;
+      --panel2: #222;
+      --orange: #ff9d35;
+      --muted: #888;
+      --white: #f5f5f5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse at 80% 0%, #49301c55, transparent 45%),
+        var(--bg);
+      color: var(--white);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    header {
+      padding: 30px 7%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #ffffff12;
+    }
+
+    .logo {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .logo span { color: var(--orange); }
+
+    .live {
+      color: #ff6868;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    main {
+      width: min(1100px, 90%);
+      margin: 65px auto 160px;
+    }
+
+    .eyebrow {
+      color: var(--orange);
+      font-size: 12px;
+      letter-spacing: 4px;
+      font-weight: 700;
+    }
+
+    h1 {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: clamp(48px, 9vw, 88px);
+      line-height: .95;
+      margin: 15px 0;
+      text-transform: uppercase;
+    }
+
+    h1 span { color: var(--orange); }
+
+    .subtitle {
+      color: var(--muted);
+      max-width: 520px;
+      line-height: 1.7;
+    }
+
+    .station {
+      margin-top: 45px;
+      padding: 28px;
+      border: 1px solid #ffffff12;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #222, #151515);
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .station-icon {
+      width: 100px;
+      height: 100px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #333;
+    }
+
+    .station-info { flex: 1; }
+
+    .station-info h2 {
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 32px;
+      margin: 0 0 5px;
+    }
+
+    .station-info p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .frequency {
+      color: var(--orange);
+      font-weight: 700;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .now-playing {
+      margin-top: 25px;
+      padding: 25px;
+      background: var(--panel);
+      border: 1px solid #ffffff12;
+      border-radius: 18px;
+    }
+
+    .section-label {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      margin-bottom: 20px;
+    }
+
+    .track {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .cover {
+      width: 110px;
+      height: 110px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #303030;
+      flex-shrink: 0;
+    }
+
+    .track-details { min-width: 0; }
+
+    .track-details h3 {
+      font-size: 22px;
+      margin: 0 0 7px;
+      overflow-wrap: anywhere;
+    }
+
+    .track-details p {
+      color: var(--muted);
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .dj-label {
+      color: var(--orange);
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: 1px;
+    }
+
+    .progress-area { margin-top: 25px; }
+
+    .progress {
+      height: 5px;
+      background: #383838;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      width: 0%;
+      height: 100%;
+      background: var(--orange);
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 9px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .controls {
+      margin-top: 25px;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+    }
+
+    .play {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--orange);
+      color: #171717;
+      font-size: 21px;
+      transition: transform .2s, background .2s;
+    }
+
+    .play:hover {
+      transform: scale(1.06);
+      background: #ffb45e;
+    }
+
+    .control-text {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .stations-title {
+      margin-top: 65px;
+      font-family: "Barlow Condensed", sans-serif;
+      font-size: 32px;
+    }
+
+    .station-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .station-card {
+      padding: 18px;
+      border-radius: 12px;
+      background: var(--panel);
+      border: 1px solid #ffffff10;
+      opacity: .55;
+    }
+
+    .station-card.active {
+      opacity: 1;
+      border-color: var(--orange);
+    }
+
+    .station-card strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .station-card small {
+      display: block;
+      margin-top: 7px;
+      color: var(--muted);
+    }
+
+    footer {
+      text-align: center;
+      color: #666;
+      font-size: 11px;
+      padding: 30px;
+      border-top: 1px solid #ffffff10;
+    }
+
+    @media (max-width: 600px) {
+      header { padding: 22px 5%; }
+      main { margin-top: 45px; }
+      .station { padding: 18px; gap: 15px; }
+      .station-icon { width: 75px; height: 75px; }
+      .station-info h2 { font-size: 25px; }
+      .now-playing { padding: 18px; }
+      .cover { width: 85px; height: 85px; }
+      .track-details h3 { font-size: 17px; }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="logo">LOS SANTOS <span>RADIO</span></div>
+    <div class="live">● RADIO ONLINE</div>
+  </header>
+
+  <main>
+    <div class="eyebrow">THE SOUND OF LOS SANTOS</div>
+    <h1>YOUR CITY.<br><span>YOUR RADIO.</span></h1>
+    <p class="subtitle">
+      Музыка улиц Лос-Сантоса. Выбирай станцию и слушай радио.
+    </p>
+
+    <section class="station">
+      <img class="station-icon"
+           src="assets/non-stop-pop.png"
+           alt="Non-Stop-Pop FM">
+
+      <div class="station-info">
+        <h2>Non-Stop-Pop FM</h2>
+        <p>Pop music, all day long.</p>
+        <div class="frequency">100.7 FM</div>
+      </div>
+    </section>
+
+    <section class="now-playing">
+      <div class="section-label">NOW PLAYING</div>
+
+      <div class="track">
+        <img id="cover" class="cover"
+             src="assets/placeholder.png"
+             alt="Обложка трека">
+
+        <div class="track-details">
+          <h3 id="track-title">Подключение к эфиру...</h3>
+          <p id="track-artist">Non-Stop-Pop FM</p>
+          <p id="track-album"></p>
+        </div>
+      </div>
+
+      <div class="progress-area">
+        <div class="progress">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <div class="time-row">
+          <span id="elapsed">0:00</span>
+          <span id="duration">0:00</span>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="play" id="play-button" aria-label="Play">▶</button>
+        <div class="control-text" id="player-status">
+          Нажми Play, чтобы подключиться к эфиру.
+        </div>
+      </div>
+    </section>
+
+    <h2 class="stations-title">RADIO STATIONS</h2>
+    <div class="station-grid">
+      <div class="station-card active">
+        <strong>Non-Stop-Pop FM</strong>
+        <small>100.7 FM · Online</small>
+      </div>
+      <div class="station-card"><strong>Radio Los Santos</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>Los Santos Rock Radio</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>West Coast Classics</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>Rebel Radio</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>Channel X</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>Vinewood Boulevard Radio</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>Mirror Park</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>Space 103.2</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>FlyLo FM</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>Worldwide FM</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>East Los FM</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>Blaine County Radio</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>Blue Ark</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>Soulwax FM</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>The Lab</strong><small>Coming soon</small></div>
+      <div class="station-card"><strong>Blonded Los Santos 97.8 FM</strong><small>Coming soon</small></div>
+    </div>
+  </main>
+
+  <footer>
+    FAN-MADE PROJECT · LOS SANTOS RADIO
+  </footer>
+
+  <audio id="radio-audio" preload="auto"></audio>
+
+  <script>
+    /*
+      ФАЙЛЫ В РЕПОЗИТОРИИ:
+
+      audio/non-stop-pop.mp3
+      assets/non-stop-pop.png
+      assets/placeholder.png
+
+      Время в timeline — секунды от начала MP3.
+    */
+
+    const AUDIO_URL = "audio/non-stop-pop.mp3";
+
+    /*
+      ВАЖНО:
+      Это единая точка отсчёта эфира.
+      Не меняй её после запуска сайта, иначе синхронизация собьётся.
+    */
+    const RADIO_START_UTC = Date.parse("2026-12-25T00:00:00Z");
+
+    /*
+      ПРИМЕР ТАЙМЛАЙНА.
+      Замени значения на реальные секунды из своей записи.
+      Добавляй все песни и интервалы речи диджея.
+    */
+    const timeline = [
+      {
+        type: "track",
+        start: 0,
+        end: 215,
+        title: "Название песни",
+        artist: "Исполнитель",
+        album: "Альбом",
+        cover: "assets/placeholder.png"
+      },
+      {
+        type: "dj",
+        start: 215,
+        end: 270
+      },
+      {
+        type: "track",
+        start: 270,
+        end: 490,
+        title: "Следующая песня",
+        artist: "Исполнитель",
+        album: "Альбом",
+        cover: "assets/placeholder.png"
+      }
+    ];
+
+    const audio = document.getElementById("radio-audio");
+    const playButton = document.getElementById("play-button");
+    const statusText = document.getElementById("player-status");
+
+    const titleEl = document.getElementById("track-title");
+    const artistEl = document.getElementById("track-artist");
+    const albumEl = document.getElementById("track-album");
+    const coverEl = document.getElementById("cover");
+
+    const progressEl = document.getElementById("progress-fill");
+    const elapsedEl = document.getElementById("elapsed");
+    const durationEl = document.getElementById("duration");
+
+    audio.src = AUDIO_URL;
+    audio.loop = true;
+
+    let currentSegment = null;
+    let lastCorrection = 0;
+
+    function formatTime(seconds) {
+      if (!Number.isFinite(seconds)) return "0:00";
+
+      const value = Math.max(0, Math.floor(seconds));
+      const minutes = Math.floor(value / 60);
+      const secs = value % 60;
+
+      return `${minutes}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function getRadioPosition() {
+      const duration = audio.duration;
+
+      if (!Number.isFinite(duration) || duration <= 0) return 0;
+
+      const elapsed = (Date.now() - RADIO_START_UTC) / 1000;
+      return ((elapsed % duration) + duration) % duration;
+    }
+
+    function getSegment(position) {
+      return timeline.find(item =>
+        position >= item.start && position < item.end
+      ) || null;
+    }
+
+    function showSegment(segment, position) {
+      if (segment === currentSegment) {
+        updateProgress(segment, position);
+        return;
+      }
+
+      currentSegment = segment;
+
+      if (!segment) {
+        titleEl.textContent = "Информация недоступна";
+        artistEl.textContent = "Продолжаем эфир";
+        albumEl.textContent = "";
+        coverEl.src = "assets/placeholder.png";
+        coverEl.style.display = "block";
+        return;
+      }
+
+      if (segment.type === "dj") {
+        titleEl.textContent = "DJ SPEAKING";
+        artistEl.textContent = "Non-Stop-Pop FM";
+        albumEl.textContent = "Live broadcast";
+        coverEl.src = "assets/non-stop-pop.png";
+        coverEl.style.display = "block";
+      } else {
+        titleEl.textContent = segment.title;
+        artistEl.textContent = segment.artist;
+        albumEl.textContent = segment.album || "";
+        coverEl.src = segment.cover || "assets/placeholder.png";
+        coverEl.style.display = "block";
+      }
+
+      updateProgress(segment, position);
+    }
+
+    function updateProgress(segment, position) {
+      if (!segment) return;
+
+      const length = segment.end - segment.start;
+      const progress = Math.max(
+        0,
+        Math.min(100, ((position - segment.start) / length) * 100)
+      );
+
+      progressEl.style.width = `${progress}%`;
+      elapsedEl.textContent = formatTime(position - segment.start);
+      durationEl.textContent = formatTime(length);
+    }
+
+    function updateRadio() {
+      if (!Number.isFinite(audio.duration) || audio.duration <= 0) {
+        return;
+      }
+
+      const target = getRadioPosition();
+      const segment = getSegment(target);
+
+      showSegment(segment, target);
+
+      /*
+        Небольшая коррекция позиции помогает слушателям
+        оставаться ближе к общей временной шкале.
+      */
+      if (!audio.paused && Date.now() - lastCorrection > 15000) {
+        if (Math.abs(audio.currentTime - target) > 2) {
+          audio.currentTime = target;
+        }
+        lastCorrection = Date.now();
+      }
+    }
+
+    playButton.addEventListener("click", async () => {
+      if (audio.paused) {
+        statusText.textContent = "Подключаемся к эфиру...";
+
+        try {
+          if (Number.isFinite(audio.duration) && audio.duration > 0) {
+            audio.currentTime = getRadioPosition();
+          }
+
+          await audio.play();
+
+          playButton.textContent = "Ⅱ";
+          statusText.textContent = "Вы в эфире · Non-Stop-Pop FM";
+          updateRadio();
+        } catch (error) {
+          statusText.textContent =
+            "Не удалось запустить аудио. Проверь MP3 и попробуй ещё раз.";
+          console.error(error);
+        }
+      } else {
+        audio.pause();
+        playButton.textContent = "▶";
+        statusText.textContent = "Эфир на паузе";
+      }
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      updateRadio();
+      durationEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener("play", () => {
+      playButton.textContent = "Ⅱ";
+    });
+
+    audio.addEventListener("pause", () => {
+      playButton.textContent = "▶";
+    });
+
+    audio.addEventListener("error", () => {
+      statusText.textContent =
+        "Ошибка загрузки MP3. Проверь путь к аудиофайлу.";
+    });
+
+    setInterval(updateRadio, 500);
+  </script>
+</body>
+</html>
